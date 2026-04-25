@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WowSpeak — определи свой уровень</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:    #a8d8f0; --blue-d:   #5bafd6; --blue-bg:  #e8f5fc;
+  --yellow:  #fde68a; --yellow-d: #d4a017; --yellow-bg:#fff9e6;
+  --pink:    #fbb6ce; --pink-d:   #e879a0; --pink-bg:  #fde8f0;
+  --green:   #a7f0c4; --green-d:  #34c77b; --green-bg: #e4f9ee;
+  --cream:#fffdf7; --card:#ffffff; --text:#2d2d2d; --muted:#8a8a9a; --border:#e8e4dc;
+  --radius:20px; --font:'Nunito',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--cream);min-height:100vh;color:var(--text);overflow-x:hidden}
+
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bubble{position:absolute;border-radius:50%;opacity:.3;animation:float linear infinite}
+.bubble:nth-child(1){width:140px;height:140px;background:var(--blue);  top:-40px; left:5%;   animation-duration:18s}
+.bubble:nth-child(2){width:80px; height:80px; background:var(--yellow);top:10%;   right:8%;  animation-duration:22s;animation-delay:-6s}
+.bubble:nth-child(3){width:100px;height:100px;background:var(--pink);  top:40%;   left:-30px;animation-duration:25s;animation-delay:-10s}
+.bubble:nth-child(4){width:60px; height:60px; background:var(--green); bottom:15%;right:5%;  animation-duration:20s;animation-delay:-3s}
+.bubble:nth-child(5){width:50px; height:50px; background:var(--yellow);bottom:30%;left:15%;  animation-duration:17s;animation-delay:-8s}
+.bubble:nth-child(6){width:90px; height:90px; background:var(--blue);  bottom:-20px;right:25%;animation-duration:23s;animation-delay:-15s}
+@keyframes float{0%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-30px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
+
+.wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+.site-header{text-align:center;margin-bottom:2rem}
+.logo{display:inline-flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--border);border-radius:50px;padding:8px 20px;font-size:20px;font-weight:900;color:var(--text);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+
+.card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:2rem;box-shadow:0 8px 32px rgba(0,0,0,.07);animation:cardIn .35s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.hero-emoji{font-size:48px;margin-bottom:1rem;display:block;text-align:center;animation:wiggle 2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.hero-title{font-size:26px;font-weight:900;text-align:center;line-height:1.25;margin-bottom:.5rem}
+.hero-sub{font-size:15px;color:var(--muted);text-align:center;line-height:1.6;margin-bottom:2rem}
+
+.age-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.age-card{border-radius:16px;padding:1.25rem .75rem;text-align:center;cursor:pointer;border:2px solid transparent;transition:transform .2s,box-shadow .2s}
+.age-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.age-card.blue  {background:var(--blue-bg);  border-color:var(--blue)}
+.age-card.yellow{background:var(--yellow-bg);border-color:var(--yellow)}
+.age-card.pink  {background:var(--pink-bg);  border-color:var(--pink)}
+.age-card-emoji{font-size:32px;display:block;margin-bottom:.5rem}
+.age-card-num{font-size:20px;font-weight:900;display:block;color:var(--text)}
+.age-card-label{font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;display:block}
+
+.prog-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.prog-label{font-size:13px;font-weight:700;color:var(--muted)}
+.prog-age{font-size:13px;font-weight:800}
+.prog-track{height:10px;background:#f0ece4;border-radius:99px;margin-bottom:1.75rem;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue-d),var(--pink-d),var(--yellow-d));border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+.q-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:.75rem}
+.q-tag.gram{background:var(--blue-bg);color:var(--blue-d)}
+.q-tag.lex{background:var(--yellow-bg);color:var(--yellow-d)}
+.q-text{font-size:17px;font-weight:800;line-height:1.5;margin-bottom:1.5rem}
+
+.options{display:grid;gap:10px;margin-bottom:1.75rem}
+.opt{background:#fafaf8;border:2px solid var(--border);border-radius:14px;padding:.85rem 1.1rem;text-align:left;cursor:pointer;font-size:15px;font-weight:600;color:var(--text);font-family:var(--font);transition:border-color .15s,background .15s,transform .12s;display:flex;align-items:center;gap:12px;width:100%}
+.opt-letter{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--border);color:var(--muted);transition:background .15s,color .15s}
+.opt:hover{border-color:var(--blue-d);background:var(--blue-bg);transform:translateX(3px)}
+.opt:hover .opt-letter{background:var(--blue-d);color:#fff}
+.opt.sel{border-color:var(--pink-d);background:var(--pink-bg)}
+.opt.sel .opt-letter{background:var(--pink-d);color:#fff}
+
+.nav-row{display:flex;align-items:center;gap:10px}
+.btn-primary{background:linear-gradient(135deg,var(--pink-d),var(--blue-d));color:#fff;border:none;border-radius:14px;padding:.8rem 1.75rem;font-size:15px;font-weight:800;cursor:pointer;font-family:var(--font);box-shadow:0 4px 14px rgba(232,121,160,.35);transition:transform .15s,box-shadow .15s,opacity .15s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(232,121,160,.4)}
+.btn-primary:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
+.btn-ghost{background:none;border:2px solid var(--border);border-radius:14px;padding:.8rem 1.1rem;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;font-family:var(--font);transition:border-color .15s,color .15s}
+.btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+.btn-ghost:disabled{opacity:.3;cursor:default}
+
+/* ── РЕЗУЛЬТАТ ── */
+.res-top{text-align:center;margin-bottom:1.5rem}
+.res-emoji-big{font-size:56px;display:block;margin-bottom:.75rem}
+.res-badge{display:inline-block;font-size:12px;font-weight:800;padding:4px 14px;border-radius:99px;margin-bottom:.75rem;letter-spacing:.05em;text-transform:uppercase}
+.badge-beg {background:var(--blue-bg); color:var(--blue-d)}
+.badge-cont{background:var(--green-bg);color:var(--green-d)}
+.badge-age {background:var(--yellow-bg);color:var(--yellow-d)}
+.res-head{font-size:22px;font-weight:900;line-height:1.3;margin-bottom:.5rem}
+.res-desc{font-size:14px;color:var(--muted);line-height:1.7}
+
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1.5rem 0}
+.score-box{border-radius:16px;padding:1rem .75rem;text-align:center}
+.score-box.s1{background:var(--yellow-bg)}
+.score-box.s2{background:var(--blue-bg)}
+.score-box.s3{background:var(--pink-bg)}
+.score-val{font-size:24px;font-weight:900;display:block}
+.score-lbl{font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
+
+/* ── БЛОК ССЫЛКИ ── */
+.share-block{background:var(--green-bg);border:2px solid var(--green);border-radius:16px;padding:1.25rem;margin:1.5rem 0}
+.share-title{font-size:13px;font-weight:800;color:var(--green-d);margin-bottom:.6rem;display:flex;align-items:center;gap:6px}
+.share-url{background:#fff;border:2px solid var(--green);border-radius:10px;padding:.6rem .9rem;font-size:12px;font-weight:700;color:var(--text);word-break:break-all;line-height:1.5;margin-bottom:.75rem;font-family:monospace}
+.btn-copy{background:var(--green-d);color:#fff;border:none;border-radius:10px;padding:.65rem 1.25rem;font-size:14px;font-weight:800;cursor:pointer;font-family:var(--font);width:100%;transition:opacity .15s,transform .15s}
+.btn-copy:hover{opacity:.88;transform:translateY(-1px)}
+.btn-copy.copied{background:var(--green-d)}
+.share-hint{font-size:12px;color:var(--muted);text-align:center;margin-top:.6rem;line-height:1.5}
+
+.divider{height:2px;background:var(--border);border-radius:99px;margin:1.25rem 0}
+
+/* ── СТРАНИЦА ПРОСМОТРА (для менеджера) ── */
+.view-header{text-align:center;margin-bottom:1.5rem}
+.view-meta{display:grid;gap:8px;margin-bottom:1.5rem}
+.meta-row{display:flex;justify-content:space-between;align-items:center;background:#fafaf8;border:2px solid var(--border);border-radius:12px;padding:.65rem 1rem}
+.meta-key{font-size:13px;font-weight:700;color:var(--muted)}
+.meta-val{font-size:14px;font-weight:800;color:var(--text)}
+
+@media(max-width:400px){.age-card-emoji{font-size:26px}.age-card-num{font-size:17px}.hero-title{font-size:22px}.card{padding:1.5rem}.scores{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="bubbles">
+  <div class="bubble"></div><div class="bubble"></div>
+  <div class="bubble"></div><div class="bubble"></div>
+  <div class="bubble"></div><div class="bubble"></div>
+</div>
+
+<div class="wrap">
+  <header class="site-header">
+    <div class="logo">⭐ WowSpeak</div>
+  </header>
+
+  <!-- ЭКРАН 1: Выбор возраста -->
+  <div id="s-home">
+    <div class="card">
+      <span class="hero-emoji">🌟</span>
+      <h1 class="hero-title">Тест на определение уровня</h1>
+      <p class="hero-sub">20 вопросов по грамматике и лексике — и мы скажем, в какую группу лучше всего записаться. Около 7–10 минут.</p>
+      <div class="age-grid">
+        <div class="age-card blue"   onclick="startTest('7-9')">  <span class="age-card-emoji">🐣</span><span class="age-card-num">7–9</span><span class="age-card-label">лет</span></div>
+        <div class="age-card yellow" onclick="startTest('10-12')"><span class="age-card-emoji">🚀</span><span class="age-card-num">10–12</span><span class="age-card-label">лет</span></div>
+        <div class="age-card pink"   onclick="startTest('13+')">  <span class="age-card-emoji">🎧</span><span class="age-card-num">13+</span><span class="age-card-label">лет</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: Вопросы -->
+  <div id="s-test" style="display:none">
+    <div class="card">
+      <div class="prog-header">
+        <span class="prog-label" id="q-label">Вопрос 1 из 20</span>
+        <span class="prog-age"  id="q-age"></span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog" style="width:5%"></div></div>
+      <span class="q-tag" id="q-tag"></span>
+      <p class="q-text" id="q-text"></p>
+      <div class="options" id="options"></div>
+      <div class="nav-row">
+        <button class="btn-ghost"   id="prev-btn" onclick="prevQ()" disabled>← назад</button>
+        <button class="btn-primary" id="next-btn" onclick="nextQ()" disabled>Далее →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: Результат + ссылка -->
+  <div id="s-result" style="display:none">
+    <div class="card">
+      <div class="res-top">
+        <span class="res-emoji-big" id="res-emoji"></span>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:.75rem">
+          <span class="res-badge" id="res-age-badge"></span>
+          <span class="res-badge" id="res-badge"></span>
+        </div>
+        <h2 class="res-head" id="res-head"></h2>
+        <p class="res-desc" id="res-desc"></p>
+      </div>
+      <div class="scores">
+        <div class="score-box s1"><span class="score-val" id="sc-total"></span><span class="score-lbl">из 20 верно</span></div>
+        <div class="score-box s2"><span class="score-val" id="sc-gram"></span><span class="score-lbl">грамматика</span></div>
+        <div class="score-box s3"><span class="score-val" id="sc-lex"></span><span class="score-lbl">лексика</span></div>
+      </div>
+
+      <!-- БЛОК ССЫЛКИ -->
+      <div class="share-block">
+        <div class="share-title">🔗 Отправьте эту ссылку в WowSpeak</div>
+        <div class="share-url" id="share-url"></div>
+        <button class="btn-copy" id="copy-btn" onclick="copyLink()">📋 Скопировать ссылку</button>
+        <p class="share-hint">Отправьте эту ссылку или скриншот страницы менеджеру в том мессенджере, в котором вы с нами общаетесь — и мы сразу запишем ребёнка в подходящую группу!</p>
+      </div>
+
+      <div class="divider"></div>
+      <button class="btn-ghost" onclick="restart()" style="width:100%">← пройти заново</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 4: Просмотр результата (для менеджера по ссылке) -->
+  <div id="s-view" style="display:none">
+    <div class="card">
+      <div class="view-header">
+        <span style="font-size:44px;display:block;margin-bottom:.75rem">📊</span>
+        <h2 style="font-size:22px;font-weight:900;margin-bottom:.25rem">Результат теста</h2>
+        <p style="font-size:13px;color:var(--muted)">WowSpeak — определение уровня</p>
+      </div>
+      <span class="res-badge" id="view-badge" style="display:block;text-align:center;margin-bottom:1rem"></span>
+      <div class="view-meta" id="view-meta"></div>
+      <div class="scores" style="margin-top:0">
+        <div class="score-box s1"><span class="score-val" id="view-total"></span><span class="score-lbl">из 20 верно</span></div>
+        <div class="score-box s2"><span class="score-val" id="view-gram"></span><span class="score-lbl">грамматика</span></div>
+        <div class="score-box s3"><span class="score-val" id="view-lex"></span><span class="score-lbl">лексика</span></div>
+      </div>
+      <div class="divider"></div>
+      <button class="btn-ghost" onclick="show('s-home')" style="width:100%">← пройти тест</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LETTERS = ['A','B','C','D'];
+
+const T = {
+  '7-9': {
+    label:'7–9 лет', emoji:'🐣',
+    qs:[
+      {q:'What colour is a banana?',                                                    tag:'lex',  opts:['Red','Blue','Yellow','Green'], ans:2},
+      {q:'"I ___ happy today."',                                                        tag:'gram', opts:['am','is','are','be'], ans:0},
+      {q:'"She ___ a sister."',                                                         tag:'gram', opts:['have','has','is','am'], ans:1},
+      {q:'Which animal says "Meow"?',                                                   tag:'lex',  opts:['Dog','Cat','Bird','Fish'], ans:1},
+      {q:"What do you use to write in class? It's long and thin.",                      tag:'lex',  opts:['A pencil','A chair','A ruler','A book'], ans:0},
+      {q:'"I ___ a robot. I am a boy."',                                                tag:'gram', opts:['am not','is not','are not','be not'], ans:0},
+      {q:'In winter people wear a ___ to stay warm outside.',                           tag:'lex',  opts:['swimsuit','coat','shorts','sandals'], ans:1},
+      {q:'"Look! The dog ___ running."',                                                tag:'gram', opts:['is','are','am','be'], ans:0},
+      {q:'"He can ___ a bike."',                                                        tag:'gram', opts:['rides','ride','riding','rode'], ans:1},
+      {q:'We draw pictures and paint. What school subject is this?',                    tag:'lex',  opts:['Maths','Science','Art','PE'], ans:2},
+      {q:'"What ___ he doing right now?"',                                              tag:'gram', opts:['is','are','am','does'], ans:0},
+      {q:"It's cold and windy. What is the weather like?",                              tag:'lex',  opts:['Sunny and hot','Cold and windy','Warm and rainy','Hot and cloudy'], ans:1},
+      {q:'"The cat is ___ the table." (below it, not on top)',                          tag:'gram', opts:['on','in','next to','under'], ans:3},
+      {q:'Which of these is a food?',                                                   tag:'lex',  opts:['carrot','pencil','cloud','window'], ans:0},
+      {q:'"Your cat is ___ than my dog." (small)',                                      tag:'gram', opts:['small','smaler','smaller','more small'], ans:2},
+      {q:'"She ___ to school every day."',                                              tag:'gram', opts:['go','goes','going','is go'], ans:1},
+      {q:'"They aren\'t playing football." — what does this mean?',                     tag:'gram', opts:['They play every day','They don\'t play right now','They can\'t play','They played yesterday'], ans:1},
+      {q:'Choose the correct sentence:',                                                tag:'gram', opts:['She don\'t like cats','She doesn\'t likes cats','She doesn\'t like cats','She not like cats'], ans:2},
+      {q:'"He plays football ___ a week — Mon, Wed and Fri."',                          tag:'lex',  opts:['once','twice','three times','every day'], ans:2},
+      {q:'"Yesterday I ___ to the park."',                                              tag:'gram', opts:['go','goes','going','went'], ans:3}
+    ],
+    results:{
+      beg: {badge:'Начинающая группа',emoji:'🌱',head:'Рекомендуем начинающую группу',desc:'Ребёнок знает базу или только начинает. В начинающей группе всё строится с нуля: через игры, картинки и простые диалоги. Темп комфортный, много повторения.'},
+      cont:{badge:'Продолжающая группа',emoji:'🚀',head:'Рекомендуем продолжающую группу',desc:'Ребёнок уверенно знает базовый материал и готов к большему. В продолжающей группе — более сложная грамматика, работа с текстами и активная разговорная практика.'}
+    }
+  },
+  '10-12': {
+    label:'10–12 лет', emoji:'🚀',
+    qs:[
+      {q:'"She ___ from Spain."',                                                        tag:'gram', opts:['am','is','are','be'], ans:1},
+      {q:'"I ___ a brother and a sister."',                                              tag:'gram', opts:['has','have','am','are'], ans:1},
+      {q:'"He ___ play the guitar." (ability)',                                          tag:'gram', opts:['can','cans','is','does'], ans:0},
+      {q:"What do you call your mother's mother?",                                       tag:'lex',  opts:['aunt','cousin','grandmother','niece'], ans:2},
+      {q:'Which of these is a sport?',                                                   tag:'lex',  opts:['cooking','reading','football','painting'], ans:2},
+      {q:'"Do you like pizza?" → "___, I do."',                                          tag:'gram', opts:['No','Yes','Not','Am'], ans:1},
+      {q:"I eat this in the morning. It's the first meal of the day.",                   tag:'lex',  opts:['lunch','dinner','breakfast','snack'], ans:2},
+      {q:'"She ___ watch TV in the evenings." (negative)',                               tag:'gram', opts:['don\'t','isn\'t','doesn\'t','aren\'t'], ans:2},
+      {q:'"___ you got a pet?"',                                                         tag:'gram', opts:['Do','Are','Have','Has'], ans:2},
+      {q:'"Where ___ you live?"',                                                        tag:'gram', opts:['does','do','are','is'], ans:1},
+      {q:'Choose the correct possessive form:',                                          tag:'gram', opts:['my sisters phone','my sister phone','my sister\'s phone','my sisters\' phone'], ans:2},
+      {q:'Which word means the opposite of "hot"?',                                     tag:'lex',  opts:['warm','heavy','cold','wet'], ans:2},
+      {q:'"She always helps people and is very kind. She is very ___."',                 tag:'lex',  opts:['shy','boring','lazy','friendly'], ans:3},
+      {q:'Correct question for "I live in Moscow."?',                                   tag:'gram', opts:['Where do you live?','Where are you live?','Where you live?','Where does you live?'], ans:0},
+      {q:'"Yesterday I ___ to the cinema."',                                             tag:'gram', opts:['go','goes','went','going'], ans:2},
+      {q:'"This film is ___ than that one." (interesting)',                              tag:'gram', opts:['more interesting','interestinger','most interesting','interestingest'], ans:0},
+      {q:'"Look! She ___ a red dress today."',                                           tag:'gram', opts:['wears','wear','is wearing','wore'], ans:2},
+      {q:'"We ___ visit grandma next weekend." (future plan)',                           tag:'gram', opts:['are going to','go to','went to','going to'], ans:0},
+      {q:'"I use this to take photos."',                                                 tag:'lex',  opts:['a microphone','a camera','a keyboard','a printer'], ans:1},
+      {q:'"Last summer we ___ in the sea every day."',                                   tag:'gram', opts:['swim','swam','swum','swimming'], ans:1}
+    ],
+    results:{
+      beg: {badge:'Начинающая группа',emoji:'🌱',head:'Рекомендуем начинающую группу',desc:'Ребёнок хорошо знает базу или только начинает. В начинающей группе — живые темы, понятная грамматика, активная лексика и много разговорной практики.'},
+      cont:{badge:'Продолжающая группа',emoji:'🚀',head:'Рекомендуем продолжающую группу',desc:'Базовый уровень освоен уверенно. В продолжающей группе темп выше: прошедшие времена, сравнения, планы на будущее и более сложный лексический запас.'}
+    }
+  },
+  '13+': {
+    label:'13+ лет', emoji:'🎧',
+    qs:[
+      {q:'"She ___ to school every day."',                                               tag:'gram', opts:['go','goes','is going','went'], ans:1},
+      {q:'"I ___ an interesting book right now."',                                       tag:'gram', opts:['read','reads','am reading','have read'], ans:2},
+      {q:'"Last week we ___ a great film."',                                             tag:'gram', opts:['watch','watches','watched','are watching'], ans:2},
+      {q:'"Tom is ___ than his brother." (tall)',                                        tag:'gram', opts:['more tall','taller','tallest','the taller'], ans:1},
+      {q:'What does "exhausted" mean?',                                                  tag:'lex',  opts:['very happy','very tired','very angry','very hungry'], ans:1},
+      {q:'Which word means the opposite of "ancient"?',                                 tag:'lex',  opts:['old','traditional','modern','historical'], ans:2},
+      {q:'"___ you ever been to London?"',                                               tag:'gram', opts:['Did','Do','Have','Are'], ans:2},
+      {q:'"You ___ eat too much sugar — it\'s bad for you." (prohibition)',              tag:'gram', opts:['mustn\'t','don\'t have to','needn\'t','couldn\'t'], ans:0},
+      {q:'"If it rains tomorrow, we ___ stay at home."',                                 tag:'gram', opts:['stayed','will stay','stay','would stay'], ans:1},
+      {q:'"While I ___ TV, the phone rang."',                                            tag:'gram', opts:['watched','watch','was watching','have watched'], ans:2},
+      {q:'Which word means "to speak clearly and confidently"?',                        tag:'lex',  opts:['mumble','whisper','articulate','stutter'], ans:2},
+      {q:'He said: "I am tired." → He said that he ___ tired.',                         tag:'gram', opts:['is','was','were','has been'], ans:1},
+      {q:'"The book ___ by a famous author." (passive)',                                 tag:'gram', opts:['wrote','was written','is writing','written'], ans:1},
+      {q:'"The company ___ a new policy last year."',                                    tag:'lex',  opts:['invented','installed','introduced','constructed'], ans:2},
+      {q:'"I\'ve been studying English ___ three years."',                               tag:'gram', opts:['since','for','ago','during'], ans:1},
+      {q:'"She ___ have left already — her bag is gone." (deduction)',                   tag:'gram', opts:['can','must','should','will'], ans:1},
+      {q:'"If I ___ more money, I would travel the world."',                             tag:'gram', opts:['have','had','will have','would have'], ans:1},
+      {q:'"She suggested ___ to the cinema together."',                                  tag:'gram', opts:['to go','go','going','that go'], ans:2},
+      {q:'Choose the correct sentence:',                                                 tag:'gram', opts:['I\'m used to wake up early','I used to waking up early','I\'m used to waking up early','I use to wake up early'], ans:2},
+      {q:'Which word means "to officially abolish a law"?',                             tag:'lex',  opts:['enforce','repeal','establish','revise'], ans:1}
+    ],
+    results:{
+      beg: {badge:'Начинающая группа',emoji:'🌱',head:'Рекомендуем начинающую группу',desc:'Ребёнок уверенно работает с базовой грамматикой. В начинающей группе темп комфортный — будет пространство для закрепления и роста.'},
+      cont:{badge:'Продолжающая группа',emoji:'🚀',head:'Рекомендуем продолжающую группу',desc:'Ребёнок справляется со сложной грамматикой и лексикой. В продолжающей группе — больше дискуссий, аутентичных текстов и академических навыков.'}
+    }
+  }
+};
+
+let age, qIdx, answers, result;
+
+function show(id) {
+  ['s-home','s-test','s-result','s-view'].forEach(s =>
+    document.getElementById(s).style.display = s===id ? 'block' : 'none'
+  );
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── При загрузке: проверяем, есть ли параметры в URL (режим просмотра для менеджера) ──
+window.addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('r')) {
+    renderViewPage(p);
+  } else {
+    show('s-home');
+  }
+});
+
+function renderViewPage(p) {
+  const age    = p.get('age')   || '—';
+  const group  = p.get('group') || '—';
+  const total  = p.get('total') || '—';
+  const gram   = p.get('gram')  || '—';
+  const gramT  = p.get('gramT') || '—';
+  const lex    = p.get('lex')   || '—';
+  const lexT   = p.get('lexT')  || '—';
+  const ts     = p.get('ts')    || '—';
+  const isCont = group === 'продолжающая';
+
+  const badge = document.getElementById('view-badge');
+  badge.textContent = isCont ? 'Продолжающая группа' : 'Начинающая группа';
+  badge.className   = 'res-badge ' + (isCont ? 'badge-cont' : 'badge-beg');
+
+  document.getElementById('view-meta').innerHTML = [
+    ['🎂 Возраст',   age],
+    ['📊 Группа',    isCont ? '🚀 Продолжающая' : '🌱 Начинающая'],
+    ['🕐 Время теста', ts]
+  ].map(([k,v]) =>
+    `<div class="meta-row"><span class="meta-key">${k}</span><span class="meta-val">${v}</span></div>`
+  ).join('');
+
+  document.getElementById('view-total').textContent = total;
+  document.getElementById('view-gram').textContent  = gram + '/' + gramT;
+  document.getElementById('view-lex').textContent   = lex  + '/' + lexT;
+
+  show('s-view');
+}
+
+function startTest(a) {
+  age = a; qIdx = 0; answers = new Array(20).fill(undefined);
+  document.getElementById('q-age').textContent = T[a].label;
+  show('s-test');
+  renderQ();
+}
+
+function renderQ() {
+  const q = T[age].qs[qIdx];
+  const total = T[age].qs.length;
+  document.getElementById('q-label').textContent = 'Вопрос ' + (qIdx+1) + ' из ' + total;
+  document.getElementById('prog').style.width    = Math.round((qIdx+1)/total*100) + '%';
+  const tag = document.getElementById('q-tag');
+  if (q.tag==='gram') { tag.textContent='📐 Грамматика'; tag.className='q-tag gram'; }
+  else                { tag.textContent='📚 Лексика';    tag.className='q-tag lex'; }
+  document.getElementById('q-text').textContent = q.q;
+  const el = document.getElementById('options');
+  el.innerHTML = '';
+  q.opts.forEach((opt,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (answers[qIdx]===i ? ' sel' : '');
+    btn.innerHTML = '<span class="opt-letter">' + LETTERS[i] + '</span>' + opt;
+    btn.onclick = () => selectOpt(i);
+    el.appendChild(btn);
+  });
+  document.getElementById('next-btn').disabled = answers[qIdx] === undefined;
+  document.getElementById('prev-btn').disabled = qIdx === 0;
+}
+
+function selectOpt(i) {
+  answers[qIdx] = i;
+  document.querySelectorAll('.opt').forEach((b,j) => b.classList.toggle('sel', j===i));
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQ() {
+  if (answers[qIdx] === undefined) return;
+  qIdx++;
+  if (qIdx >= T[age].qs.length) { calcAndShow(); return; }
+  renderQ();
+}
+
+function prevQ() {
+  if (qIdx===0) return;
+  qIdx--; renderQ();
+}
+
+function calcAndShow() {
+  const qs = T[age].qs;
+  let total=0, adv=0, gram=0, gramT=0, lex=0, lexT=0;
+  qs.forEach((q,i) => {
+    const ok = answers[i]===q.ans;
+    if (q.tag==='gram') gramT++; else lexT++;
+    if (ok) { total++; if(q.tag==='gram') gram++; else lex++; if(i>=14) adv++; }
+  });
+  const isCont = adv >= 3;
+  const res = T[age].results[isCont ? 'cont' : 'beg'];
+  result = { isCont, total, gram, gramT, lex, lexT, ...res, ageLabel: T[age].label };
+
+  // Формируем ссылку
+  const ts = new Date().toLocaleString('ru-RU', {timeZone:'Europe/Moscow', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  const base = window.location.origin + window.location.pathname;
+  const params = new URLSearchParams({
+    r: '1',
+    age:   result.ageLabel,
+    group: isCont ? 'продолжающая' : 'начинающая',
+    total: String(total),
+    gram:  String(gram),
+    gramT: String(gramT),
+    lex:   String(lex),
+    lexT:  String(lexT),
+    ts
+  });
+  result.shareUrl = base + '?' + params.toString();
+
+  renderResult();
+  show('s-result');
+}
+
+function renderResult() {
+  document.getElementById('res-emoji').textContent = result.emoji;
+  const ageBadge = document.getElementById('res-age-badge');
+  ageBadge.textContent = T[age].emoji + ' ' + T[age].label;
+  ageBadge.className = 'res-badge badge-age';
+  const badge = document.getElementById('res-badge');
+  badge.textContent = result.badge;
+  badge.className = 'res-badge ' + (result.isCont ? 'badge-cont' : 'badge-beg');
+  document.getElementById('res-head').textContent = result.head;
+  document.getElementById('res-desc').textContent = result.desc;
+  document.getElementById('sc-total').textContent = result.total;
+  document.getElementById('sc-gram').textContent  = result.gram + '/' + result.gramT;
+  document.getElementById('sc-lex').textContent   = result.lex  + '/' + result.lexT;
+  document.getElementById('share-url').textContent = result.shareUrl;
+  document.getElementById('copy-btn').textContent = '📋 Скопировать ссылку';
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(result.shareUrl).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано!';
+    setTimeout(() => btn.textContent = '📋 Скопировать ссылку', 2500);
+  }).catch(() => {
+    // fallback для старых браузеров
+    const el = document.createElement('textarea');
+    el.value = result.shareUrl; document.body.appendChild(el);
+    el.select(); document.execCommand('copy'); document.body.removeChild(el);
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✅ Скопировано!';
+    setTimeout(() => btn.textContent = '📋 Скопировать ссылку', 2500);
+  });
+}
+
+function restart() { show('s-home'); }
+</script>
+</body>
+</html>
